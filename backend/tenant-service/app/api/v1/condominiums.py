@@ -33,14 +33,17 @@ def create_condominium(
     - Requiere estar vinculado a una organización válida
     - Solo COMPANY_ADMIN, INDEPENDENT_ADMIN pueden crear
     """
-    # Verificar que la organización existe
+    # Verificar que la organización existe Y ESTÁ ACTIVA
     org = db.scalar(
-        select(Organization).where(Organization.id == data.organization_id)
+        select(Organization).where(
+            Organization.id == data.organization_id,
+            Organization.is_active == True
+        )
     )
     if not org:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Organización no encontrada"
+            detail="Organización no encontrada o inactiva"
         )
     
     # Verificar slug único por organización

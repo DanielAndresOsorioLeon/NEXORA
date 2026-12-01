@@ -3,7 +3,7 @@ Modelos de Membresía (Relaciones Usuario-Organización y Usuario-Conjunto)
 """
 from uuid import uuid4
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Enum as SQLEnum
+from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Enum as SQLEnum, Index
 from sqlalchemy.dialects.postgresql import UUID
 import enum
 
@@ -22,7 +22,14 @@ class UserOrganization(Base):
     """Membresía de usuario en una organización"""
     
     __tablename__ = "user_organizations"
-    __table_args__ = ({"schema": "tenant"},)
+    __table_args__ = (
+        {"schema": "tenant"},
+        # Índices para queries frecuentes
+        Index("ix_user_org_user_id", "user_id"),
+        Index("ix_user_org_org_id", "organization_id"),
+        Index("ix_user_org_status", "status"),
+        Index("ix_user_org_composite", "user_id", "organization_id", unique=True),
+    )
     
     id = Column(
         UUID(as_uuid=True),
@@ -57,7 +64,14 @@ class UserCondominium(Base):
     """Membresía de usuario en un conjunto residencial"""
     
     __tablename__ = "user_condominiums"
-    __table_args__ = ({"schema": "tenant"},)
+    __table_args__ = (
+        {"schema": "tenant"},
+        # Índices para queries frecuentes
+        Index("ix_user_condo_user_id", "user_id"),
+        Index("ix_user_condo_condo_id", "condominium_id"),
+        Index("ix_user_condo_status", "status"),
+        Index("ix_user_condo_composite", "user_id", "condominium_id", unique=True),
+    )
     
     id = Column(
         UUID(as_uuid=True),

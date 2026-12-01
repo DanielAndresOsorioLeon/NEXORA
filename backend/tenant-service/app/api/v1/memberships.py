@@ -36,14 +36,17 @@ def create_user_organization(
     """
     Crear membresía de usuario en organización
     """
-    # Validar que la organización existe
+    # Validar que la organización existe Y ESTÁ ACTIVA
     org = db.scalar(
-        select(Organization).where(Organization.id == data.organization_id)
+        select(Organization).where(
+            Organization.id == data.organization_id,
+            Organization.is_active == True
+        )
     )
     if not org:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Organización no encontrada"
+            detail="Organización no encontrada o inactiva"
         )
     
     # Validar que el rol existe
@@ -153,14 +156,17 @@ def create_user_condominium(
     """
     Crear membresía de usuario en conjunto
     """
-    # Validar que el conjunto existe
+    # Validar que el conjunto existe Y ESTÁ ACTIVO
     condo = db.scalar(
-        select(Condominium).where(Condominium.id == data.condominium_id)
+        select(Condominium).where(
+            Condominium.id == data.condominium_id,
+            Condominium.is_active == True
+        )
     )
     if not condo:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Conjunto no encontrado"
+            detail="Conjunto no encontrado o inactivo"
         )
     
     # Validar que el rol existe
