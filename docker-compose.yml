@@ -70,6 +70,10 @@ services:
       APP_NAME: NEXORA Tenant
       APP_ENV: development
       DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ALGORITHM: HS256
+      JWT_ISSUER: nexora-identity
+      PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS}
     depends_on:
       postgres:
         condition: service_healthy
