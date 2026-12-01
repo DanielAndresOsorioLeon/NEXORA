@@ -1,62 +1,422 @@
-﻿# NEXORA
+﻿# NEXORA - Plataforma de Gestión Residencial Inteligente
 
-Smart Residential Management Platform.
+**NEXORA** es una plataforma SaaS moderna y escalable para la administración de conjuntos residenciales, con funcionalidades de control de acceso, gestión de parqueaderos, gestión de inquilinos y más.
 
-## Architecture
+---
 
-- Frontend: Angular + TypeScript
-- Backend: Python + FastAPI
-- Database: PostgreSQL
-- Cache: Redis
-- Message broker: RabbitMQ
-- Gateway: Nginx
-- Containers: Docker
+## 📋 Tabla de Contenidos
 
-## Microservices
+- [Arquitectura](#arquitectura)
+- [Microservicios](#microservicios)
+- [Requisitos](#requisitos)
+- [Instalación y Configuración](#instalación-y-configuración)
+- [Desarrollo Local](#desarrollo-local)
+- [Estructura de Directorios](#estructura-de-directorios)
+- [Base de Datos](#base-de-datos)
+- [API Gateway](#api-gateway)
+- [Comandos Útiles](#comandos-útiles)
 
-1. Identity Service
-2. Tenant Service
-3. Residential Service
-4. Parking Service
-5. Access Service
+---
 
-## Local development
+## 🏗️ Arquitectura
 
-### Start backend infrastructure
+NEXORA utiliza una arquitectura de microservicios con los siguientes componentes:
+
+| Componente | Tecnología | Propósito |
+|-----------|-----------|----------|
+| **Frontend** | Angular + TypeScript + SCSS | Interfaz de usuario PWA |
+| **Backend** | Python + FastAPI | 5 microservicios independientes |
+| **Base de Datos** | PostgreSQL | Almacenamiento con 5 esquemas segregados |
+| **Cache** | Redis | Almacenamiento en memoria para sesiones |
+| **Message Broker** | RabbitMQ | Cola de mensajes para eventos asíncronos |
+| **API Gateway** | Nginx | Enrutamiento y equilibrio de carga |
+| **Containerización** | Docker | Aislamiento y portabilidad |
+| **Orquestación** | Docker Compose | Gestión de contenedores en desarrollo |
+
+---
+
+## 🎯 Microservicios
+
+### 1. **Identity Service** (Puerto 8000)
+- Autenticación y autorización
+- Gestión de usuarios
+- Tokens JWT
+- Gestión de contraseñas con Argon2id
+- **Esquema BD:** \identity\
+
+### 2. **Tenant Service** (Puerto 8000)
+- Gestión de conjuntos residenciales (tenants)
+- Creación de organizaciones
+- Configuración multi-tenant
+- **Esquema BD:** \	enant\
+
+### 3. **Residential Service** (Puerto 8000)
+- Gestión de unidades residenciales
+- Información de apartamentos y casas
+- Registro de residentes
+- **Esquema BD:** \esidential\
+
+### 4. **Parking Service** (Puerto 8000)
+- Gestión de espacios de parqueadero
+- Control de asignación de lugares
+- Registro de vehículos
+- **Esquema BD:** \parking\
+
+### 5. **Access Service** (Puerto 8000)
+- Control de acceso físico
+- Registro de entradas y salidas
+- Gestión de permisos de acceso
+- **Esquema BD:** \ccess\
+
+---
+
+## 📦 Requisitos
+
+### Obligatorios
+- **Docker**: v20.10 o superior
+- **Docker Compose**: v2.0 o superior
+- **Node.js**: v18 o superior (para el frontend)
+- **npm**: v8 o superior
+
+### Opcionales
+- **Git**: Para control de versiones
+- **VS Code**: Editor recomendado
+- **PostgreSQL CLI**: Para gestión manual de BD (psql)
+
+---
+
+## 🚀 Instalación y Configuración
+
+### 1. Clonar el Repositorio
 
 \\\ash
-docker compose up --build -d
+git clone https://github.com/DanielAndresOsorioLeon/NEXORA.git
+cd NEXORA
 \\\
 
-### Start frontend
+### 2. Configurar Variables de Entorno
 
+Copia el archivo de ejemplo y personaliza tus credenciales:
+
+\\\ash
+cp .env.example .env
+\\\
+
+**Contenido de .env:**
+
+\\\ash
+# PostgreSQL
+POSTGRES_DB=nexora_db
+POSTGRES_USER=nexora
+POSTGRES_PASSWORD=tu_contraseña_segura
+
+# Conexión a Base de Datos
+DATABASE_URL=postgresql+psycopg://nexora:tu_contraseña_segura@postgres:5432/nexora_db
+
+# RabbitMQ
+RABBITMQ_USER=nexora
+RABBITMQ_PASSWORD=tu_contraseña_segura
+\\\
+
+⚠️ **IMPORTANTE:** Nunca commits el archivo \.env\ al repositorio. Siempre mantén credenciales reales fuera del control de versiones.
+
+---
+
+## 💻 Desarrollo Local
+
+### Opción 1: Levantar Solo la Infraestructura (Backend + BD)
+
+\\\ash
+# Validar la configuración
+docker compose config
+
+# Construir las imágenes de los microservicios
+docker compose build
+
+# Iniciar todos los contenedores
+docker compose up -d
+
+# Verificar que todos estén corriendo
+docker compose ps
+
+# Ver logs en tiempo real
+docker compose logs -f
+\\\
+
+### Opción 2: Levantar Frontend + Backend Completo
+
+#### Terminal 1: Iniciar Infraestructura (Backend)
+\\\ash
+docker compose up -d
+\\\
+
+#### Terminal 2: Iniciar Frontend
 \\\ash
 cd frontend/nexora-web
 npm install
 npm start
 \\\
 
-### URLs
+---
 
-Frontend: http://localhost:4200
+## 🌐 URLs de Acceso Local
 
-API Gateway: http://localhost:8080
+| Componente | URL | Descripción |
+|-----------|-----|-----------|
+| **Frontend** | http://localhost:4200 | Aplicación Angular |
+| **API Gateway** | http://localhost:8080 | Punto de entrada de APIs |
+| **Gateway Health** | http://localhost:8080/health | Estado del gateway |
+| **Identity API** | http://localhost:8080/api/v1/identity/status | Servicio de Identidad |
+| **Tenant API** | http://localhost:8080/api/v1/tenants/status | Servicio de Tenants |
+| **Residential API** | http://localhost:8080/api/v1/residential/status | Servicio Residencial |
+| **Parking API** | http://localhost:8080/api/v1/parking/status | Servicio de Parqueaderos |
+| **Access API** | http://localhost:8080/api/v1/access/status | Servicio de Acceso |
+| **RabbitMQ** | http://localhost:15672 | Panel de administración (usuario/contraseña en .env) |
 
-Gateway health: http://localhost:8080/health
+---
 
-## API documentation
+## 📁 Estructura de Directorios
 
-- Identity: http://localhost:8080/api/v1/identity/docs
-  (Direct service documentation will be exposed in a later configuration.)
+\\\
+NEXORA/
+│
+├── frontend/
+│   └── nexora-web/                    # Aplicación Angular
+│       ├── src/
+│       │   ├── app/                   # Componentes principales
+│       │   ├── index.html
+│       │   └── styles.scss
+│       ├── proxy.conf.json            # Configuración de proxy a API Gateway
+│       └── package.json
+│
+├── backend/
+│   ├── identity-service/              # Autenticación y autorización
+│   │   ├── app/
+│   │   │   ├── main.py                # Punto de entrada FastAPI
+│   │   │   ├── models/                # Modelos de BD (SQLAlchemy)
+│   │   │   ├── schemas/               # Esquemas de solicitud/respuesta
+│   │   │   ├── api/
+│   │   │   │   └── v1/                # Endpoints v1
+│   │   │   └── core/                  # Configuración central
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   ├── tenant-service/                # Gestión de conjuntos residenciales
+│   ├── residential-service/           # Gestión de unidades residenciales
+│   ├── parking-service/               # Gestión de parqueaderos
+│   └── access-service/                # Control de acceso
+│
+├── infrastructure/
+│   ├── nginx/
+│   │   └── default.conf               # Configuración del API Gateway
+│   └── postgres/
+│       └── init.sql                   # Scripts de inicialización de BD
+│
+├── documentation/
+│   ├── architecture/                  # Documentación de arquitectura
+│   ├── database/                      # Documentación de base de datos
+│   └── api/                           # Documentación de APIs
+│
+├── scripts/                           # Scripts de utilidad
+│
+├── docker-compose.yml                 # Orquestación de contenedores
+├── .env                               # Configuración de entorno (NO subir a git)
+├── .env.example                       # Plantilla de configuración
+├── .gitignore                         # Archivos ignorados por git
+└── README.md                          # Este archivo
+\\\
 
-## Database
+---
 
-Database: nexora_db
+## 🗄️ Base de Datos
 
-Schemas:
+### Conexión a PostgreSQL
 
-- identity
-- tenant
-- residential
-- parking
-- access
+Desde la terminal, accede a la base de datos:
+
+\\\ash
+docker compose exec postgres psql -U nexora -d nexora_db
+\\\
+
+### Esquemas Disponibles
+
+La base de datos está segmentada en 5 esquemas independientes:
+
+\\\sql
+SELECT schema_name
+FROM information_schema.schemata
+WHERE schema_name IN (
+    'identity',
+    'tenant',
+    'residential',
+    'parking',
+    'access'
+)
+ORDER BY schema_name;
+\\\
+
+**Resultado esperado:**
+\\\
+ schema_name
+─────────────
+ access
+ identity
+ parking
+ residential
+ tenant
+(5 rows)
+\\\
+
+### Salir de PostgreSQL
+
+\\\sql
+\\q
+\\\
+
+---
+
+## 🚪 API Gateway (Nginx)
+
+El API Gateway enruta las solicitudes a los microservicios correspondientes:
+
+| Ruta | Destino | Servicio |
+|------|---------|----------|
+| \/api/v1/identity/*\ | identity-service:8000 | Identity Service |
+| \/api/v1/tenants/*\ | tenant-service:8000 | Tenant Service |
+| \/api/v1/residential/*\ | residential-service:8000 | Residential Service |
+| \/api/v1/parking/*\ | parking-service:8000 | Parking Service |
+| \/api/v1/access/*\ | access-service:8000 | Access Service |
+| \/health\ | Gateway | Health Check |
+
+---
+
+## 🛠️ Comandos Útiles
+
+### Ver Estado de los Contenedores
+
+\\\ash
+# Listar contenedores en ejecución
+docker compose ps
+
+# Listar todos los contenedores (incluyendo detenidos)
+docker compose ps -a
+\\\
+
+### Visualizar Logs
+
+\\\ash
+# Logs de todos los servicios en tiempo real
+docker compose logs -f
+
+# Logs de un servicio específico
+docker compose logs -f parking-service
+
+# Últimas 50 líneas de un servicio
+docker compose logs --tail 50 identity-service
+\\\
+
+### Detener y Reiniciar Servicios
+
+\\\ash
+# Detener todos los servicios (mantiene volúmenes)
+docker compose down
+
+# Detener y eliminar volúmenes (BORRA DATOS)
+docker compose down -v
+
+# Reiniciar todos los servicios
+docker compose restart
+
+# Reiniciar un servicio específico
+docker compose restart parking-service
+
+# Reconstruir y reiniciar después de cambios en código
+docker compose up -d --build
+\\\
+
+### Acceder a Contenedores
+
+\\\ash
+# Acceder a la terminal de un contenedor
+docker compose exec identity-service /bin/bash
+
+# Ejecutar un comando en un contenedor
+docker compose exec postgres psql -U nexora -d nexora_db
+\\\
+
+### Limpiar Recursos
+
+\\\ash
+# Eliminar imágenes no utilizadas
+docker image prune -a
+
+# Eliminar contenedores detenidos
+docker container prune
+
+# Limpiar todo (contenedores, imágenes, volúmenes)
+docker system prune -a --volumes
+\\\
+
+---
+
+## 🧪 Prueba Integral: Angular → Nginx → Python
+
+Una vez que todos los servicios estén corriendo, prueba la integración:
+
+### Desde PowerShell
+
+\\\powershell
+# Probar a través del API Gateway
+Invoke-RestMethod http://localhost:8080/api/v1/parking/status
+
+# Resultado esperado:
+# {
+#   "module": "parking",
+#   "status": "operational"
+# }
+\\\
+
+### Desde cURL
+
+\\\ash
+curl http://localhost:8080/api/v1/parking/status
+\\\
+
+### Flujo de Integración
+
+1. ✅ Angular realiza solicitud HTTP a su proxy local
+2. ✅ Proxy redirige a Nginx (API Gateway)
+3. ✅ Nginx identifica el microservicio correspondiente
+4. ✅ FastAPI procesa la solicitud
+5. ✅ Respuesta JSON retorna a Angular
+
+---
+
+## 📝 Notas Importantes
+
+- **Desarrollo**: Las contraseñas en \.env\ son de desarrollo. Nunca uses estos valores en producción.
+- **Base de Datos**: Los volúmenes de Docker persisten datos entre reinicios. Para reiniciar desde cero, usa \docker compose down -v\.
+- **Logs**: Siempre revisa los logs con \docker compose logs -f\ para diagnosticar problemas.
+- **Proxy Angular**: El archivo \proxy.conf.json\ permite a Angular hacer solicitudes a \/api\ sin problemas de CORS.
+
+---
+
+## 🔗 Próximos Pasos
+
+La siguiente fase incluirá:
+- ✅ Implementar autenticación con JWT
+- ✅ Crear esquemas de base de datos detallados
+- ✅ Desarrollar interfaces de usuario en Angular
+- ✅ Implementar validaciones y seguridad
+- ✅ Crear pruebas unitarias e integración
+
+---
+
+## 📧 Contacto y Contribuciones
+
+Para reportar problemas o contribuir, contacta a:
+**Daniel Andrés Osorio León** - [@DanielAndresOsorioLeon](https://github.com/DanielAndresOsorioLeon)
+
+---
+
+**Última actualización:** Noviembre 2026
+**Versión:** 1.0.0 (Fase 1)
