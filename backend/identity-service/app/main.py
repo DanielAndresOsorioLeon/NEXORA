@@ -1,22 +1,30 @@
 from fastapi import FastAPI
 
+from app.api.v1.auth import router as auth_router
+
+from app.db.database import Base, engine
+
+from app.models.user import User
+
+
 app = FastAPI(
     title="NEXORA Identity Service",
-    description="Authentication and authorization",
+    description="Identity and authentication platform",
     version="1.0.0"
 )
 
-@app.get("/health", tags=["Health"])
+
+Base.metadata.create_all(bind=engine)
+
+
+app.include_router(auth_router)
+
+
+@app.get("/health")
 def health():
+
     return {
         "service": "identity-service",
         "status": "healthy"
     }
 
-@app.get("/api/v1/auth/status", tags=["Authentication"])
-def auth_status():
-    return {
-        "application": "NEXORA",
-        "module": "identity",
-        "status": "operational"
-    }
