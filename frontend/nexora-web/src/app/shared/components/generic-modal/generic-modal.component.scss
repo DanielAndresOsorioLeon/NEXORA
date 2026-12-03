@@ -1,0 +1,92 @@
+/* Estilos para Modal Genérico */
+
+.generic-modal {
+  min-width: 300px;
+  max-width: 500px;
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    .modal-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      flex-shrink: 0;
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+
+      &.icon-info {
+        background-color: #e3f2fd;
+        color: #1976d2;
+      }
+
+      &.icon-warning {
+        background-color: #fff3e0;
+        color: #f57c00;
+      }
+
+      &.icon-error {
+        background-color: #ffebee;
+        color: #d32f2f;
+      }
+
+      &.icon-success {
+        background-color: #e8f5e9;
+        color: #388e3c;
+      }
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      color: #1a1a1a;
+    }
+  }
+
+  .modal-content {
+    margin-bottom: 24px;
+
+    p {
+      margin: 0;
+      color: #666;
+      line-height: 1.5;
+    }
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    button {
+      min-width: 100px;
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .generic-modal {
+    min-width: 100%;
+    max-width: 100%;
+
+    .modal-actions {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

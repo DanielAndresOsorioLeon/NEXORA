@@ -1,0 +1,28 @@
+<!-- Template para Modal Genérico -->
+<div class="generic-modal">
+  <div class="modal-header">
+    <div class="modal-icon" [ngClass]="getIconClass()">
+      <mat-icon>{{ getIcon() }}</mat-icon>
+    </div>
+    <h2 class="modal-title">{{ data.title }}</h2>
+  </div>
+
+  <div class="modal-content">
+    <p>{{ data.message }}</p>
+  </div>
+
+  <div class="modal-actions">
+    <button 
+      mat-stroked-button 
+      *ngIf="data.showCancel"
+      (click)="onCancel()">
+      {{ data.cancelText }}
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary"
+      (click)="onConfirm()">
+      {{ data.confirmText }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,5 @@
+<!-- Template para Toast -->
+<div class="toast-container" [ngClass]="getIconClass()">
+  <mat-icon class="toast-icon">{{ getIcon() }}</mat-icon>
+  <span class="toast-message">{{ data.message }}</span>
+</div>

@@ -1,0 +1,105 @@
+<!-- Template para Formulario Genérico -->
+<div class="generic-form-container">
+  <div *ngIf="title" class="form-header">
+    <h2>{{ title }}</h2>
+  </div>
+
+  <div *ngIf="isLoading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Cargando formulario...</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!isLoading" class="form">
+    <div class="form-fields">
+      <ng-container *ngFor="let field of fields">
+        
+        <!-- Toggle Field -->
+        <div *ngIf="field.type === 'toggle'" class="form-field toggle-field">
+          <mat-slide-toggle 
+            [formControlName]="field.name"
+            [disabled]="field.disabled || false">
+            {{ field.label }}
+          </mat-slide-toggle>
+          <small *ngIf="field.helperText" class="helper-text">{{ field.helperText }}</small>
+        </div>
+
+        <!-- Select Field -->
+        <mat-form-field 
+          *ngIf="field.type === 'select'"
+          appearance="outline"
+          class="form-field full-width"
+          [class.error]="hasError(field.name)">
+          <mat-label>{{ field.label }}</mat-label>
+          <mat-select [formControlName]="field.name" [disabled]="field.disabled || false">
+            <mat-option value="">-- Seleccionar --</mat-option>
+            <mat-option *ngFor="let option of field.options" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="hasError(field.name)">
+            {{ getFieldError(field.name) }}
+          </mat-error>
+          <small *ngIf="field.helperText" class="helper-text">{{ field.helperText }}</small>
+        </mat-form-field>
+
+        <!-- Textarea Field -->
+        <mat-form-field 
+          *ngIf="field.type === 'textarea'"
+          appearance="outline"
+          class="form-field full-width"
+          [class.error]="hasError(field.name)">
+          <mat-label>{{ field.label }}</mat-label>
+          <textarea 
+            matInput 
+            [formControlName]="field.name"
+            [placeholder]="field.placeholder || ''"
+            [disabled]="field.disabled || false"
+            rows="4"></textarea>
+          <mat-error *ngIf="hasError(field.name)">
+            {{ getFieldError(field.name) }}
+          </mat-error>
+          <small *ngIf="field.helperText" class="helper-text">{{ field.helperText }}</small>
+        </mat-form-field>
+
+        <!-- Text, Email, Password, Number Fields -->
+        <mat-form-field 
+          *ngIf="['text', 'email', 'password', 'number'].includes(field.type)"
+          appearance="outline"
+          class="form-field full-width"
+          [class.error]="hasError(field.name)">
+          <mat-label>{{ field.label }}</mat-label>
+          <input 
+            matInput 
+            [type]="field.type"
+            [formControlName]="field.name"
+            [placeholder]="field.placeholder || ''"
+            [disabled]="field.disabled || false">
+          <mat-error *ngIf="hasError(field.name)">
+            {{ getFieldError(field.name) }}
+          </mat-error>
+          <small *ngIf="field.helperText" class="helper-text">{{ field.helperText }}</small>
+        </mat-form-field>
+      </ng-container>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        mat-stroked-button 
+        type="button"
+        (click)="onCancel()"
+        [disabled]="isSubmitting">
+        {{ cancelButtonText }}
+      </button>
+      <button 
+        mat-raised-button 
+        color="primary"
+        type="submit"
+        [disabled]="!form.valid || isSubmitting">
+        <mat-icon *ngIf="isSubmitting" class="spinner">
+          <mat-spinner diameter="20"></mat-spinner>
+        </mat-icon>
+        {{ submitButtonText }}
+      </button>
+    </div>
+  </form>
+</div>
