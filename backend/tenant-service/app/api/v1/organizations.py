@@ -1,6 +1,7 @@
 """
 Endpoints para Organizaciones
 """
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,6 +26,11 @@ from app.core.permissions import (
     PermissionValidator,
     get_permission_validator,
     PERMISSIONS,
+)
+from app.core.cache import (
+    get_cache_manager,
+    cache_key,
+    CacheInvalidator,
 )
 
 router = APIRouter(
@@ -82,6 +88,12 @@ def create_organization(
         db.add(user_org)
     
     db.commit()
+    
+    # Invalidar caché
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_user_permissions(user.user_id, org.id)
+    
     return org
 
 
@@ -98,8 +110,19 @@ def list_organizations(
     Seguridad:
         ✅ Requiere autenticación JWT
         ✅ Solo devuelve orgs donde el usuario es miembro
+        ✅ Cachea por 1 hora
         ✅ Paginado (máximo 20 por defecto)
     """
+    # Intentar obtener del caché primero
+    cache = get_cache_manager()
+    cache_key_str = cache_key("user", user.user_id, "organizations")
+    cached_result = cache.get(cache_key_str)
+    
+    if cached_result is not None:
+        # Aplicar paginación al resultado en caché
+        orgs_cached = cached_result
+        return orgs_cached[skip:skip + limit]
+    
     # Obtener organizaciones donde el usuario es miembro activo
     orgs = db.scalars(
         select(Organization)
@@ -109,10 +132,13 @@ def list_organizations(
             UserOrganization.status == "ACTIVE",
             Organization.is_active == True,
         )
-        .offset(skip)
-        .limit(limit)
     ).all()
-    return orgs
+    
+    # Guardar en caché (sin paginación, se pagina al retornar)
+    cache.set(cache_key_str, orgs, timedelta(hours=1))
+    
+    # Paginar resultado
+    return orgs[skip:skip + limit]
 
 
 @router.get("/{organization_id}", response_model=OrganizationResponse)
@@ -127,7 +153,18 @@ def get_organization(
     Seguridad:
         ✅ Requiere autenticación JWT
         ✅ El usuario debe ser miembro de la organización
+        ✅ Cachea por 1 hora
     """
+    # Intentar obtener del caché
+    cache = get_cache_manager()
+    cache_key_str = cache_key("org", organization_id)
+    cached_org = cache.get(cache_key_str)
+    
+    if cached_org is not None:
+        # Verificar acceso del usuario al caché
+        verify_organization_access(user, type('obj', (object,), {"id": organization_id}), db)
+        return cached_org
+    
     org = db.scalar(
         select(Organization).where(Organization.id == organization_id)
     )
@@ -139,6 +176,9 @@ def get_organization(
     
     # Verificar acceso
     verify_organization_access(user, org, db)
+    
+    # Guardar en caché
+    cache.set(cache_key_str, org, timedelta(hours=1))
     
     return org
 
@@ -181,6 +221,12 @@ def update_organization(
     
     db.commit()
     db.refresh(org)
+    
+    # Invalidar caché
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_organization(organization_id)
+    
     return org
 
 
@@ -217,4 +263,9 @@ def delete_organization(
     
     org.is_active = False
     db.commit()
+    
+    # Invalidar caché
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_organization(organization_id)
 

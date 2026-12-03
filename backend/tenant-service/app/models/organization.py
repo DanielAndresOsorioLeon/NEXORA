@@ -3,7 +3,7 @@ Modelo de Organización
 """
 from uuid import uuid4
 from datetime import datetime
-from sqlalchemy import Column, String, Enum as SQLEnum, DateTime, Boolean
+from sqlalchemy import Column, String, Enum as SQLEnum, DateTime, Boolean, Index
 from sqlalchemy.dialects.postgresql import UUID
 import enum
 
@@ -20,7 +20,13 @@ class Organization(Base):
     """Modelo de Organización en BD"""
     
     __tablename__ = "organizations"
-    __table_args__ = ({"schema": "tenant"},)
+    __table_args__ = (
+        Index("ix_org_slug", "slug"),
+        Index("ix_org_type", "organization_type"),
+        Index("ix_org_active", "is_active"),
+        Index("ix_org_created_at", "created_at"),
+        {"schema": "tenant"},
+    )
     
     id = Column(
         UUID(as_uuid=True),

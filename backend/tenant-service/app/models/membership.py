@@ -23,12 +23,12 @@ class UserOrganization(Base):
     
     __tablename__ = "user_organizations"
     __table_args__ = (
-        {"schema": "tenant"},
         # Índices para queries frecuentes
         Index("ix_user_org_user_id", "user_id"),
         Index("ix_user_org_org_id", "organization_id"),
         Index("ix_user_org_status", "status"),
         Index("ix_user_org_composite", "user_id", "organization_id", unique=True),
+        {"schema": "tenant"},
     )
     
     id = Column(
@@ -65,12 +65,12 @@ class UserCondominium(Base):
     
     __tablename__ = "user_condominiums"
     __table_args__ = (
-        {"schema": "tenant"},
         # Índices para queries frecuentes
         Index("ix_user_condo_user_id", "user_id"),
         Index("ix_user_condo_condo_id", "condominium_id"),
         Index("ix_user_condo_status", "status"),
         Index("ix_user_condo_composite", "user_id", "condominium_id", unique=True),
+        {"schema": "tenant"},
     )
     
     id = Column(

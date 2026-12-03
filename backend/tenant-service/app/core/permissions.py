@@ -10,8 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import CurrentUser, get_current_user
 from app.db.database import get_db_session
-from app.models.role import Role
-from app.models.permission import Permission, RolePermission
+from app.models.role import Role, Permission, RolePermission
 from app.models.membership import UserOrganization, UserCondominium
 
 

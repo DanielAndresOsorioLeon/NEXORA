@@ -1,12 +1,16 @@
 """
 Aplicación principal del Tenant Service
 """
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.config import settings
+from app.core.cache import get_cache_manager
 from app.api.v1 import organizations, condominiums, memberships
+
+logger = logging.getLogger(__name__)
 
 # Crear aplicación FastAPI
 app = FastAPI(
@@ -31,6 +35,29 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["localhost", "127.0.0.1", "tenant-service"]
 )
+
+
+@app.on_event("startup")
+async def startup_event():
+    """
+    Inicialización al inicio del servidor
+    """
+    # Inicializar caché Redis
+    redis_url = getattr(settings, "REDIS_URL", "redis://localhost:6379")
+    cache = get_cache_manager(redis_url)
+    
+    if cache.available:
+        logger.info("✅ Redis caché inicializado correctamente")
+    else:
+        logger.warning("⚠️ Redis no disponible. Continuando sin caché.")
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """
+    Limpieza al apagar el servidor
+    """
+    logger.info("👋 Tenant Service cerrado")
 
 
 @app.get("/health", tags=["health"])

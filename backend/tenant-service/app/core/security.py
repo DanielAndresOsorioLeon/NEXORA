@@ -7,7 +7,7 @@ from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthCredentials
+from fastapi.security import HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -72,7 +72,7 @@ def decode_token(token: str) -> dict:
 
 
 async def get_current_user(
-    credentials: HTTPAuthCredentials = Depends(security),
+    credentials = Depends(security),
 ) -> CurrentUser:
     """
     Extraer y validar usuario del JWT token
@@ -82,7 +82,8 @@ async def get_current_user(
         def protected(user: CurrentUser = Depends(get_current_user)):
             return {"user": user.user_id}
     """
-    token = credentials.credentials
+    # Extraer token del objeto credentials
+    token = credentials.credentials if hasattr(credentials, 'credentials') else str(credentials)
     payload = decode_token(token)
     
     user_id = payload.get("sub")

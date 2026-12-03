@@ -3,7 +3,7 @@ Modelo de Conjunto Residencial (Condominium)
 """
 from uuid import uuid4
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Enum as SQLEnum, Float
+from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Enum as SQLEnum, Float, Index
 from sqlalchemy.dialects.postgresql import UUID
 import enum
 
@@ -21,7 +21,14 @@ class Condominium(Base):
     """Modelo de Conjunto Residencial"""
     
     __tablename__ = "condominiums"
-    __table_args__ = ({"schema": "tenant"},)
+    __table_args__ = (
+        Index("ix_condo_org_id", "organization_id"),
+        Index("ix_condo_slug", "slug"),
+        Index("ix_condo_type", "condominium_type"),
+        Index("ix_condo_active", "is_active"),
+        Index("ix_condo_created_at", "created_at"),
+        {"schema": "tenant"},
+    )
     
     id = Column(
         UUID(as_uuid=True),

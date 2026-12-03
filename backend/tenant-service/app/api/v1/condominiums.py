@@ -1,6 +1,7 @@
 """
 Endpoints para Conjuntos Residenciales
 """
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,6 +26,11 @@ from app.core.permissions import (
     PermissionValidator,
     get_permission_validator,
     PERMISSIONS,
+)
+from app.core.cache import (
+    get_cache_manager,
+    cache_key,
+    CacheInvalidator,
 )
 
 router = APIRouter(
@@ -87,6 +93,12 @@ def create_condominium(
     db.add(condo)
     db.commit()
     db.refresh(condo)
+    
+    # Invalidar caché de conjuntos de la organización
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_organization(data.organization_id)
+    
     return condo
 
 
@@ -107,7 +119,11 @@ def list_condominiums(
         ✅ Si organization_id se proporciona, valida acceso del usuario
         ✅ Si no, solo lista orgs donde el usuario es miembro
         ✅ Paginado (máximo 20 por defecto)
+        ✅ Cachea por 1 hora
     """
+    # Intentar obtener del caché
+    cache = get_cache_manager()
+    
     if organization_id:
         # Verificar acceso a la organización específica
         org = db.scalar(select(Organization).where(Organization.id == organization_id))
@@ -123,10 +139,21 @@ def list_condominiums(
             "No tienes permiso para ver conjuntos en esta organización"
         )
         
+        # Intentar caché
+        cache_key_str = cache_key("org", organization_id, "condominiums")
+        cached_condos = cache.get(cache_key_str)
+        
+        if cached_condos is not None:
+            return cached_condos[skip:skip + limit]
+        
         query = select(Condominium).where(
             Condominium.organization_id == organization_id,
             Condominium.is_active == True
         )
+        
+        condos = db.scalars(query).all()
+        cache.set(cache_key_str, condos, timedelta(hours=1))
+        return condos[skip:skip + limit]
     else:
         # Listar condominios de las organizaciones donde el usuario es miembro
         query = (
@@ -161,7 +188,17 @@ def get_condominium(
         ✅ Requiere autenticación JWT
         ✅ Usuario debe ser miembro de la organización del conjunto
         ✅ Requiere permiso "condominium.read"
+        ✅ Cachea por 1 hora
     """
+    # Intentar obtener del caché
+    cache = get_cache_manager()
+    cache_key_str = cache_key("condo", condominium_id)
+    cached_condo = cache.get(cache_key_str)
+    
+    if cached_condo is not None:
+        verify_organization_access(user, type('obj', (object,), {"id": cached_condo.organization_id}), db)
+        return cached_condo
+    
     condo = db.scalar(
         select(Condominium).where(Condominium.id == condominium_id)
     )
@@ -179,6 +216,9 @@ def get_condominium(
         condo.organization_id,
         "No tienes permiso para ver este conjunto"
     )
+    
+    # Guardar en caché
+    cache.set(cache_key_str, condo, timedelta(hours=1))
     
     return condo
 
@@ -223,6 +263,12 @@ def update_condominium(
     
     db.commit()
     db.refresh(condo)
+    
+    # Invalidar caché
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_condominium(condominium_id, condo.organization_id)
+    
     return condo
 
 
@@ -262,3 +308,8 @@ def delete_condominium(
     
     condo.is_active = False
     db.commit()
+    
+    # Invalidar caché
+    cache = get_cache_manager()
+    invalidator = CacheInvalidator(cache)
+    invalidator.invalidate_condominium(condominium_id, condo.organization_id)
