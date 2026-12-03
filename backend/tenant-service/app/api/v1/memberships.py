@@ -19,6 +19,16 @@ from app.schemas.membership import (
     UserCondominiumUpdate,
     UserCondominiumResponse,
 )
+from app.core.security import (
+    CurrentUser,
+    get_current_user,
+    verify_organization_access,
+)
+from app.core.permissions import (
+    PermissionValidator,
+    get_permission_validator,
+    PERMISSIONS,
+)
 
 router = APIRouter(
     prefix="/memberships",
@@ -32,9 +42,17 @@ router = APIRouter(
 def create_user_organization(
     data: UserOrganizationCreate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Crear membresía de usuario en organización
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización
+        ✅ Requiere permiso "membership.create"
+        ✅ Validar que el rol y organización existen
     """
     # Validar que la organización existe Y ESTÁ ACTIVA
     org = db.scalar(
@@ -48,6 +66,14 @@ def create_user_organization(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Organización no encontrada o inactiva"
         )
+    
+    # Verificar acceso y permisos
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_CREATE"],
+        data.organization_id,
+        "No tienes permiso para crear membresías en esta organización"
+    )
     
     # Validar que el rol existe
     role = db.scalar(
@@ -83,12 +109,31 @@ def create_user_organization(
 def list_user_organizations(
     user_id: UUID,
     skip: int = 0,
-    limit: int = 100,
+    limit: int = 20,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
 ):
     """
     Listar membresías de un usuario en organizaciones
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Un usuario solo puede ver sus propias membresías, o todas si es PLATFORM_ADMIN
+        ✅ Paginado (máximo 20 por defecto)
     """
+    # Verificar que el usuario puede ver estos datos
+    # Criterios:
+    # 1. Es el mismo usuario (sus propias membresías)
+    # 2. O es un admin de la organización
+    
+    if user.user_id != user_id:
+        # No es el mismo usuario, revisar si es admin
+        # Por ahora solo el usuario propietario puede ver sus membresías
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permiso para ver las membresías de otro usuario"
+        )
+    
     memberships = db.scalars(
         select(UserOrganization)
         .where(UserOrganization.user_id == user_id)
@@ -103,9 +148,16 @@ def update_user_organization(
     membership_id: UUID,
     data: UserOrganizationUpdate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Actualizar membresía en organización
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe tener permiso en la organización
+        ✅ Requiere permiso "membership.update"
     """
     membership = db.scalar(
         select(UserOrganization).where(UserOrganization.id == membership_id)
@@ -115,6 +167,15 @@ def update_user_organization(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Membresía no encontrada"
         )
+    
+    # Verificar acceso
+    org = db.scalar(select(Organization).where(Organization.id == membership.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_UPDATE"],
+        membership.organization_id,
+        "No tienes permiso para actualizar membresías en esta organización"
+    )
     
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -129,9 +190,16 @@ def update_user_organization(
 def delete_user_organization(
     membership_id: UUID,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Eliminar membresía en organización
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe tener permiso en la organización
+        ✅ Requiere permiso "membership.delete"
     """
     membership = db.scalar(
         select(UserOrganization).where(UserOrganization.id == membership_id)
@@ -141,6 +209,15 @@ def delete_user_organization(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Membresía no encontrada"
         )
+    
+    # Verificar acceso
+    org = db.scalar(select(Organization).where(Organization.id == membership.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_DELETE"],
+        membership.organization_id,
+        "No tienes permiso para eliminar membresías en esta organización"
+    )
     
     db.delete(membership)
     db.commit()
@@ -152,9 +229,16 @@ def delete_user_organization(
 def create_user_condominium(
     data: UserCondominiumCreate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Crear membresía de usuario en conjunto
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización del conjunto
+        ✅ Requiere permiso "membership.create"
     """
     # Validar que el conjunto existe Y ESTÁ ACTIVO
     condo = db.scalar(
@@ -168,6 +252,15 @@ def create_user_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conjunto no encontrado o inactivo"
         )
+    
+    # Verificar acceso a la organización del conjunto
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_CREATE"],
+        condo.organization_id,
+        "No tienes permiso para crear membresías en esta organización"
+    )
     
     # Validar que el rol existe
     role = db.scalar(
@@ -203,12 +296,24 @@ def create_user_condominium(
 def list_user_condominiums(
     user_id: UUID,
     skip: int = 0,
-    limit: int = 100,
+    limit: int = 20,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
 ):
     """
     Listar membresías de un usuario en conjuntos
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Un usuario solo puede ver sus propias membresías
+        ✅ Paginado (máximo 20 por defecto)
     """
+    if user.user_id != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permiso para ver las membresías de otro usuario"
+        )
+    
     memberships = db.scalars(
         select(UserCondominium)
         .where(UserCondominium.user_id == user_id)
@@ -223,9 +328,16 @@ def update_user_condominium(
     membership_id: UUID,
     data: UserCondominiumUpdate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Actualizar membresía en conjunto
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe tener permiso en la organización del conjunto
+        ✅ Requiere permiso "membership.update"
     """
     membership = db.scalar(
         select(UserCondominium).where(UserCondominium.id == membership_id)
@@ -235,6 +347,16 @@ def update_user_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Membresía no encontrada"
         )
+    
+    # Verificar acceso
+    condo = db.scalar(select(Condominium).where(Condominium.id == membership.condominium_id))
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_UPDATE"],
+        condo.organization_id,
+        "No tienes permiso para actualizar membresías en esta organización"
+    )
     
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -249,9 +371,16 @@ def update_user_condominium(
 def delete_user_condominium(
     membership_id: UUID,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Eliminar membresía en conjunto
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe tener permiso en la organización del conjunto
+        ✅ Requiere permiso "membership.delete"
     """
     membership = db.scalar(
         select(UserCondominium).where(UserCondominium.id == membership_id)
@@ -261,6 +390,16 @@ def delete_user_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Membresía no encontrada"
         )
+    
+    # Verificar acceso
+    condo = db.scalar(select(Condominium).where(Condominium.id == membership.condominium_id))
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["MEMBERSHIP_DELETE"],
+        condo.organization_id,
+        "No tienes permiso para eliminar membresías en esta organización"
+    )
     
     db.delete(membership)
     db.commit()

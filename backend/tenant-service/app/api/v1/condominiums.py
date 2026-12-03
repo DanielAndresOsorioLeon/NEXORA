@@ -16,6 +16,16 @@ from app.schemas.condominium import (
     CondominiumUpdate,
     CondominiumResponse,
 )
+from app.core.security import (
+    CurrentUser,
+    get_current_user,
+    verify_organization_access,
+)
+from app.core.permissions import (
+    PermissionValidator,
+    get_permission_validator,
+    PERMISSIONS,
+)
 
 router = APIRouter(
     prefix="/condominiums",
@@ -27,11 +37,17 @@ router = APIRouter(
 def create_condominium(
     data: CondominiumCreate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Crear un nuevo conjunto residencial
-    - Requiere estar vinculado a una organización válida
-    - Solo COMPANY_ADMIN, INDEPENDENT_ADMIN pueden crear
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización
+        ✅ Requiere permiso "condominium.create"
+        ✅ Organización debe estar activa
     """
     # Verificar que la organización existe Y ESTÁ ACTIVA
     org = db.scalar(
@@ -45,6 +61,14 @@ def create_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Organización no encontrada o inactiva"
         )
+    
+    # Verificar acceso y permisos
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["CONDOMINIUM_CREATE"],
+        data.organization_id,
+        "No tienes permiso para crear conjuntos en esta organización"
+    )
     
     # Verificar slug único por organización
     existing = db.scalar(
@@ -70,17 +94,52 @@ def create_condominium(
 def list_condominiums(
     organization_id: UUID | None = None,
     skip: int = 0,
-    limit: int = 100,
+    limit: int = 20,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Listar conjuntos residenciales
-    - Opcionalmente filtrar por organización
-    """
-    query = select(Condominium)
     
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Si organization_id se proporciona, valida acceso del usuario
+        ✅ Si no, solo lista orgs donde el usuario es miembro
+        ✅ Paginado (máximo 20 por defecto)
+    """
     if organization_id:
-        query = query.where(Condominium.organization_id == organization_id)
+        # Verificar acceso a la organización específica
+        org = db.scalar(select(Organization).where(Organization.id == organization_id))
+        if not org:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Organización no encontrada"
+            )
+        verify_organization_access(user, org, db)
+        validator.assert_permission(
+            PERMISSIONS["CONDOMINIUM_READ"],
+            organization_id,
+            "No tienes permiso para ver conjuntos en esta organización"
+        )
+        
+        query = select(Condominium).where(
+            Condominium.organization_id == organization_id,
+            Condominium.is_active == True
+        )
+    else:
+        # Listar condominios de las organizaciones donde el usuario es miembro
+        query = (
+            select(Condominium)
+            .join(Organization)
+            .join(UserOrganization)
+            .where(
+                UserOrganization.user_id == user.user_id,
+                UserOrganization.status == "ACTIVE",
+                Organization.is_active == True,
+                Condominium.is_active == True
+            )
+        )
     
     condos = db.scalars(
         query.offset(skip).limit(limit)
@@ -92,9 +151,16 @@ def list_condominiums(
 def get_condominium(
     condominium_id: UUID,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Obtener un conjunto por ID
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización del conjunto
+        ✅ Requiere permiso "condominium.read"
     """
     condo = db.scalar(
         select(Condominium).where(Condominium.id == condominium_id)
@@ -104,6 +170,16 @@ def get_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conjunto no encontrado"
         )
+    
+    # Verificar acceso
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["CONDOMINIUM_READ"],
+        condo.organization_id,
+        "No tienes permiso para ver este conjunto"
+    )
+    
     return condo
 
 
@@ -112,9 +188,16 @@ def update_condominium(
     condominium_id: UUID,
     data: CondominiumUpdate,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Actualizar un conjunto residencial
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización del conjunto
+        ✅ Requiere permiso "condominium.update"
     """
     condo = db.scalar(
         select(Condominium).where(Condominium.id == condominium_id)
@@ -124,6 +207,15 @@ def update_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conjunto no encontrado"
         )
+    
+    # Verificar acceso y permisos
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["CONDOMINIUM_UPDATE"],
+        condo.organization_id,
+        "No tienes permiso para actualizar este conjunto"
+    )
     
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -138,9 +230,17 @@ def update_condominium(
 def delete_condominium(
     condominium_id: UUID,
     db: Session = Depends(get_db_session),
+    user: CurrentUser = Depends(get_current_user),
+    validator: PermissionValidator = Depends(get_permission_validator),
 ):
     """
     Eliminar un conjunto (desactivarlo)
+    
+    Seguridad:
+        ✅ Requiere autenticación JWT
+        ✅ Usuario debe ser miembro de la organización del conjunto
+        ✅ Requiere permiso "condominium.delete"
+        ✅ Soft delete: marca como inactivo en lugar de eliminar
     """
     condo = db.scalar(
         select(Condominium).where(Condominium.id == condominium_id)
@@ -150,6 +250,15 @@ def delete_condominium(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Conjunto no encontrado"
         )
+    
+    # Verificar acceso y permisos
+    org = db.scalar(select(Organization).where(Organization.id == condo.organization_id))
+    verify_organization_access(user, org, db)
+    validator.assert_permission(
+        PERMISSIONS["CONDOMINIUM_DELETE"],
+        condo.organization_id,
+        "No tienes permiso para eliminar este conjunto"
+    )
     
     condo.is_active = False
     db.commit()
