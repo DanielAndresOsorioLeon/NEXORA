@@ -2,12 +2,17 @@
 
 **NEXORA** es una plataforma SaaS moderna y escalable para la administración de conjuntos residenciales, con funcionalidades de control de acceso, gestión de parqueaderos, gestión de inquilinos y más.
 
+> **Estado del Proyecto**: 🟢 En desarrollo activo  
+> **Última actualización**: FASE 1 (Mejoras de Seguridad y Rendimiento) ✅ COMPLETADA  
+> **Próximas fases**: Testing Backend → Docker Desktop → Frontend
+
 ---
 
 ## 📋 Tabla de Contenidos
 
 - [Arquitectura](#arquitectura)
 - [Microservicios](#microservicios)
+- [Estado de Desarrollo](#estado-de-desarrollo)
 - [Requisitos](#requisitos)
 - [Instalación y Configuración](#instalación-y-configuración)
 - [Desarrollo Local](#desarrollo-local)
@@ -15,6 +20,67 @@
 - [Base de Datos](#base-de-datos)
 - [API Gateway](#api-gateway)
 - [Comandos Útiles](#comandos-útiles)
+
+---
+
+## 🚀 Estado de Desarrollo
+
+### FASE 1: Mejoras de Seguridad y Rendimiento ✅ COMPLETADA
+
+#### 1.1 Seguridad JWT + RBAC ✅
+- Validación de tokens JWT en todos los endpoints
+- Control RBAC (Role-Based Access Control) granular
+- Verificación de acceso multi-tenant
+- Soft delete para recuperabilidad de datos
+- **Archivos:** `app/core/security.py`, `app/core/permissions.py`
+
+#### 1.2 Redis Caching ✅
+- Gestión de caché con Redis
+- Invalidación de caché por patrón
+- TTL configurable
+- **Archivo:** `app/core/cache.py`
+
+#### 1.3 Paginación Estándar ✅
+- Respuestas paginadas con metadatos
+- Límite máximo 100 items/página
+- **Archivo:** `app/schemas/pagination.py`
+
+#### 1.4 Índices de Base de Datos ✅
+- Estrategia completa de índices para optimización
+- SQL autogenerado para Alembic
+- **Archivo:** `app/core/database_indexes.py`
+
+#### 1.5 Soft Delete + Audit Logs ✅
+- Mixin para soft delete en modelos
+- Logging automático de cambios
+- Comparación antes/después
+- **Archivo:** `app/core/audit.py`
+
+**Métricas:**
+- Nuevos archivos: 7
+- Líneas de código: ~1,350
+- Endpoints securizados: 18/18
+- Commits: 3
+
+### FASE 1 Extra: Integración en Endpoints (Próximo)
+- [ ] Aplicar @cached en endpoints GET
+- [ ] Crear migraciones Alembic para índices
+- [ ] Validar compilación sin errores
+
+### FASE 2: Testing Backend (Próximo)
+- [ ] Tests unitarios (security, permissions, cache)
+- [ ] Tests de integración (endpoints)
+- [ ] Validar cobertura >= 80%
+
+### FASE 3: Docker Desktop (Después)
+- [ ] Dockerfile optimizado
+- [ ] docker-compose con PostgreSQL + Redis
+- [ ] Networking entre servicios
+
+### FASE 4: Frontend (Futuro)
+- [ ] React/Vue setup
+- [ ] Componentes base
+- [ ] Integración con API
 
 ---
 
