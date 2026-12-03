@@ -1,0 +1,80 @@
+<!-- Dashboard Component Template -->
+<div class="dashboard-container">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Bienvenido a NEXORA</p>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Welcome Section -->
+  <div *ngIf="!loading && currentUser" class="welcome-section">
+    <div class="welcome-card">
+      <h2>¡Hola, {{ currentUser.first_name }}!</h2>
+      <p>Estás usando NEXORA como <strong>{{ currentUser.role }}</strong></p>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div *ngIf="!loading" class="stats-grid">
+    <!-- Organizations Card -->
+    <div *ngIf="currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'COMPANY_ADMIN'" class="stat-card">
+      <div class="stat-icon">🏢</div>
+      <div class="stat-content">
+        <h3>{{ stats.organizationsCount }}</h3>
+        <p>Organizaciones</p>
+      </div>
+    </div>
+
+    <!-- Condominiums Card -->
+    <div class="stat-card">
+      <div class="stat-icon">🏘️</div>
+      <div class="stat-content">
+        <h3>{{ stats.condominiumsCount }}</h3>
+        <p>Conjuntos</p>
+      </div>
+    </div>
+
+    <!-- Memberships Card -->
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>{{ stats.activeMemberships }}</h3>
+        <p>Membresías Activas</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Data Section -->
+  <div *ngIf="!loading" class="data-sections">
+    <!-- Recent Organizations -->
+    <div *ngIf="organizations.length > 0" class="data-card">
+      <h3>Organizaciones Recientes</h3>
+      <ul class="data-list">
+        <li *ngFor="let org of organizations.slice(0, 5)">
+          <span class="org-name">{{ org.name }}</span>
+          <span class="org-type">{{ org.organization_type }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Recent Condominiums -->
+    <div *ngIf="condominiums.length > 0" class="data-card">
+      <h3>Conjuntos Recientes</h3>
+      <ul class="data-list">
+        <li *ngFor="let cond of condominiums.slice(0, 5)">
+          <span class="cond-name">{{ cond.name }}</span>
+          <span class="cond-units">{{ cond.total_units }} unidades</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && organizations.length === 0 && condominiums.length === 0" class="empty-state">
+    <p>No hay datos para mostrar en el dashboard</p>
+  </div>
+</div>

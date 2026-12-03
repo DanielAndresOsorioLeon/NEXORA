@@ -1,0 +1,79 @@
+<!-- Layout Component Template -->
+<div class="layout-container">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <button class="toggle-sidebar" (click)="toggleSidebar()" title="Alternar sidebar">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <h1>NEXORA</h1>
+    </div>
+
+    <div class="navbar-right" *ngIf="currentUser$ | async as user">
+      <div class="user-info">
+        <span class="user-email">{{ user.email }}</span>
+        <span class="user-role">{{ user.role }}</span>
+      </div>
+      <button class="btn-logout" (click)="logout()" title="Cerrar sesión">
+        Salir
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" [class.open]="sidebarOpen">
+      <ul class="nav-menu">
+        <!-- Dashboard Link -->
+        <li class="nav-item">
+          <a routerLink="/dashboard" routerLinkActive="active">
+            <span class="icon">📊</span>
+            <span class="label">Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Organizations (SUPER_ADMIN, COMPANY_ADMIN) -->
+        <li class="nav-item" *ngIf="currentUser$ | async as user">
+          <a *ngIf="user.role === UserRole.SUPER_ADMIN || user.role === UserRole.COMPANY_ADMIN" 
+             routerLink="/organizations" routerLinkActive="active">
+            <span class="icon">🏢</span>
+            <span class="label">Organizaciones</span>
+          </a>
+        </li>
+
+        <!-- Condominiums -->
+        <li class="nav-item">
+          <a routerLink="/condominiums" routerLinkActive="active">
+            <span class="icon">🏘️</span>
+            <span class="label">Conjuntos</span>
+          </a>
+        </li>
+
+        <!-- Memberships -->
+        <li class="nav-item">
+          <a routerLink="/memberships" routerLinkActive="active">
+            <span class="icon">👥</span>
+            <span class="label">Membresías</span>
+          </a>
+        </li>
+
+        <!-- Audit (SUPER_ADMIN, COMPANY_ADMIN) -->
+        <li class="nav-item" *ngIf="currentUser$ | async as user">
+          <a *ngIf="user.role === UserRole.SUPER_ADMIN || user.role === UserRole.COMPANY_ADMIN" 
+             routerLink="/audit" routerLinkActive="active">
+            <span class="icon">📋</span>
+            <span class="label">Auditoría</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
