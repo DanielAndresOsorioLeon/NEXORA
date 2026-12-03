@@ -59,7 +59,7 @@ export class DashboardComponent implements OnInit {
 
     if (this.currentUser.organizations && this.currentUser.organizations.length > 0) {
       requests.push(
-        this.condominiumService.getCondominiums(this.currentUser.organizations[0], 0, 100)
+        this.condominiumService.getCondominiumsByOrganization(this.currentUser.organizations[0], 0, 100)
       );
     }
 
@@ -68,11 +68,11 @@ export class DashboardComponent implements OnInit {
         next: (responses: any) => {
           if (responses[0]) {
             this.organizations = responses[0].data;
-            this.stats.organizationsCount = responses[0].pagination.total;
+            this.stats.organizationsCount = responses[0].total;
           }
           if (responses[1]) {
             this.condominiums = responses[1].data;
-            this.stats.condominiumsCount = responses[1].pagination.total;
+            this.stats.condominiumsCount = responses[1].total;
           }
           this.loading = false;
         },

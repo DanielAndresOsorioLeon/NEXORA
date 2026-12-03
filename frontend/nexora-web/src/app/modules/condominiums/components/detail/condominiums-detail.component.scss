@@ -1,0 +1,267 @@
+/* Estilos para Detalle de Conjunto */
+
+.detail-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+
+  .back-button {
+    flex-shrink: 0;
+  }
+
+  .header-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    h1 {
+      font-size: 28px;
+      font-weight: 500;
+      margin: 0;
+      color: #1a1a1a;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+
+      &.status-active {
+        background-color: #c8e6c9;
+        color: #2e7d32;
+      }
+
+      &.status-inactive {
+        background-color: #ffccbc;
+        color: #d84315;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 16px;
+  color: #666;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.info-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  mat-card-header {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+
+    mat-card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+    }
+  }
+
+  mat-card-content {
+    padding: 20px;
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #999;
+      letter-spacing: 0.5px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #1a1a1a;
+      margin: 0;
+      word-break: break-word;
+    }
+  }
+}
+
+.related-info {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+
+  ::ng-deep {
+    .mat-tab-labels {
+      background-color: #f5f5f5;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .mat-tab-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 160px;
+      padding: 0 16px !important;
+      height: 48px !important;
+      font-weight: 500;
+      color: #666;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &.mat-tab-label-active {
+        color: #1976d2;
+      }
+    }
+
+    .mat-tab-body {
+      padding: 0;
+    }
+  }
+}
+
+.tab-content {
+  padding: 20px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.memberships-table {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      background-color: #f5f5f5;
+      font-weight: 600;
+      color: #1a1a1a;
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #e0e0e0;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #666;
+      font-size: 14px;
+
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        background-color: #e3f2fd;
+        color: #1976d2;
+      }
+    }
+
+    tr:hover {
+      background-color: #fafafa;
+    }
+  }
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: #999;
+  font-size: 16px;
+
+  p {
+    margin: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .detail-container {
+    padding: 16px;
+  }
+
+  .detail-header {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .header-content {
+      flex-direction: column;
+      align-items: flex-start;
+
+      h1 {
+        font-size: 22px;
+      }
+    }
+
+    .header-actions {
+      width: 100%;
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memberships-table {
+    font-size: 12px;
+
+    th, td {
+      padding: 8px;
+    }
+  }
+}

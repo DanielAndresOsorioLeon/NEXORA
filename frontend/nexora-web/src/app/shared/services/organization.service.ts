@@ -55,9 +55,9 @@ export class OrganizationService {
   }
 
   /**
-   * Desactivar organización
+   * Eliminar organización
    */
-  deactivateOrganization(id: string): Observable<OrganizationResponse> {
+  deleteOrganization(id: string): Observable<OrganizationResponse> {
     return this.http.delete<OrganizationResponse>(`${this.apiUrl}/${id}`);
   }
 

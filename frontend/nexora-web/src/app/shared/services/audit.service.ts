@@ -23,6 +23,37 @@ export class AuditService {
   /**
    * Obtener todos los registros de auditoría
    */
+  getAudits(skip: number = 0, limit: number = 50): Observable<AuditLogsListResponse> {
+    let params = new HttpParams()
+      .set('skip', skip.toString())
+      .set('limit', limit.toString());
+
+    return this.http.get<AuditLogsListResponse>(this.apiUrl, { params });
+  }
+
+  /**
+   * Obtener auditoría por ID
+   */
+  getAuditById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+
+  /**
+   * Obtener auditoría de un recurso específico
+   */
+  getAuditsByResource(resourceType: string, resourceId: string, skip: number = 0, limit: number = 50): Observable<AuditLogsListResponse> {
+    let params = new HttpParams()
+      .set('resource_type', resourceType)
+      .set('resource_id', resourceId)
+      .set('skip', skip.toString())
+      .set('limit', limit.toString());
+
+    return this.http.get<AuditLogsListResponse>(this.apiUrl, { params });
+  }
+
+  /**
+   * Obtener auditoría de una organización
+   */
   getAuditLogs(organizationId: string, skip: number = 0, limit: number = 50): Observable<AuditLogsListResponse> {
     let params = new HttpParams()
       .set('organization_id', organizationId)

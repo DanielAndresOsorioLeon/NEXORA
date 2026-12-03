@@ -4,17 +4,23 @@
  */
 
 export interface AuditLog {
-  audit_id: string;
+  id: string;
+  audit_id?: string;
   user_id: string;
+  user_name?: string;
   organization_id: string;
-  condominium_id: string;
-  action: AuditAction;
-  entity_type: EntityType;
-  entity_id: string;
+  condominium_id?: string;
+  action: string;
+  entity_type?: string;
+  resource_type: string;
+  resource_id: string;
+  entity_id?: string;
   old_values?: Record<string, any>;
   new_values?: Record<string, any>;
-  ip_address: string;
-  user_agent: string;
+  ip_address?: string;
+  user_agent?: string;
+  description?: string;
+  metadata?: Record<string, any>;
   timestamp: string;
 }
 
@@ -26,7 +32,8 @@ export enum AuditAction {
   LOGIN = 'LOGIN',
   LOGOUT = 'LOGOUT',
   GRANT = 'GRANT',
-  REVOKE = 'REVOKE'
+  REVOKE = 'REVOKE',
+  RESTORE = 'RESTORE'
 }
 
 export enum EntityType {
@@ -46,16 +53,11 @@ export interface AuditLogResponse {
 
 export interface AuditLogsListResponse {
   data: AuditLog[];
-  pagination: Pagination;
-  message: string;
-  timestamp: string;
-}
-
-export interface Pagination {
+  total: number;
   skip: number;
   limit: number;
-  total: number;
-  pages: number;
+  message: string;
+  timestamp: string;
 }
 
 export interface AuditFilterParams {

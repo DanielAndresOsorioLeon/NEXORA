@@ -4,16 +4,20 @@
  */
 
 export interface Condominium {
-  condominium_id: string;
+  id: string;
+  condominium_id?: string;
   organization_id: string;
   name: string;
   address: string;
   city: string;
-  country: string;
-  total_buildings: number;
+  state: string;
+  postal_code: string;
+  country?: string;
+  total_buildings?: number;
   total_units: number;
-  phone: string;
-  email: string;
+  condominium_type: string;
+  phone?: string;
+  email?: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -23,22 +27,26 @@ export interface CreateCondominiumRequest {
   name: string;
   address: string;
   city: string;
-  country: string;
-  total_buildings: number;
+  state: string;
+  postal_code: string;
   total_units: number;
-  phone: string;
-  email: string;
+  condominium_type: string;
+  organization_id?: string;
+  phone?: string;
+  email?: string;
 }
 
 export interface UpdateCondominiumRequest {
   name?: string;
   address?: string;
   city?: string;
-  country?: string;
-  total_buildings?: number;
+  state?: string;
+  postal_code?: string;
   total_units?: number;
+  condominium_type?: string;
   phone?: string;
   email?: string;
+  is_active?: boolean;
 }
 
 export interface CondominiumResponse {
@@ -49,14 +57,9 @@ export interface CondominiumResponse {
 
 export interface CondominiumsListResponse {
   data: Condominium[];
-  pagination: Pagination;
-  message: string;
-  timestamp: string;
-}
-
-export interface Pagination {
+  total: number;
   skip: number;
   limit: number;
-  total: number;
-  pages: number;
+  message: string;
+  timestamp: string;
 }

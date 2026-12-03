@@ -23,9 +23,20 @@ export class CondominiumService {
   constructor(private http: HttpClient) {}
 
   /**
-   * Obtener todos los conjuntos de una organización
+   * Obtener todos los conjuntos
    */
-  getCondominiums(organizationId: string, skip: number = 0, limit: number = 10): Observable<CondominiumsListResponse> {
+  getCondominiums(skip: number = 0, limit: number = 10): Observable<CondominiumsListResponse> {
+    let params = new HttpParams()
+      .set('skip', skip.toString())
+      .set('limit', limit.toString());
+
+    return this.http.get<CondominiumsListResponse>(this.apiUrl, { params });
+  }
+
+  /**
+   * Obtener conjuntos de una organización
+   */
+  getCondominiumsByOrganization(organizationId: string, skip: number = 0, limit: number = 10): Observable<CondominiumsListResponse> {
     let params = new HttpParams()
       .set('organization_id', organizationId)
       .set('skip', skip.toString())
@@ -44,12 +55,8 @@ export class CondominiumService {
   /**
    * Crear nuevo conjunto
    */
-  createCondominium(organizationId: string, request: CreateCondominiumRequest): Observable<CondominiumResponse> {
-    const payload = {
-      ...request,
-      organization_id: organizationId
-    };
-    return this.http.post<CondominiumResponse>(this.apiUrl, payload);
+  createCondominium(request: CreateCondominiumRequest): Observable<CondominiumResponse> {
+    return this.http.post<CondominiumResponse>(this.apiUrl, request);
   }
 
   /**
@@ -60,9 +67,9 @@ export class CondominiumService {
   }
 
   /**
-   * Desactivar conjunto
+   * Eliminar conjunto
    */
-  deactivateCondominium(id: string): Observable<CondominiumResponse> {
+  deleteCondominium(id: string): Observable<CondominiumResponse> {
     return this.http.delete<CondominiumResponse>(`${this.apiUrl}/${id}`);
   }
 

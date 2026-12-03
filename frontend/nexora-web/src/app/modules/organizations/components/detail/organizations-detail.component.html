@@ -1,0 +1,170 @@
+<!-- Template para Detalle de Organización -->
+<div class="detail-container">
+  <div class="detail-header">
+    <button mat-icon-button (click)="goBack()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ organization?.name }}</h1>
+    <div class="actions">
+      <button mat-raised-button color="primary" (click)="editOrganization()">
+        <mat-icon>edit</mat-icon>
+        Editar
+      </button>
+      <button mat-raised-button color="warn" (click)="deleteOrganization()">
+        <mat-icon>delete</mat-icon>
+        Eliminar
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Cargando...</p>
+  </div>
+
+  <div *ngIf="!isLoading && organization" class="detail-content">
+    <!-- Card de Información Básica -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>Información General</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Nombre</label>
+            <p>{{ organization.name }}</p>
+          </div>
+          <div class="info-item">
+            <label>Tipo</label>
+            <p>
+              <span class="badge" [ngClass]="'type-' + organization.organization_type?.toLowerCase()">
+                {{ getTypeLabel(organization.organization_type) }}
+              </span>
+            </p>
+          </div>
+          <div class="info-item">
+            <label>Estado</label>
+            <p>
+              <span class="badge" [ngClass]="organization.is_active ? 'status-active' : 'status-inactive'">
+                {{ organization.is_active ? 'Activo' : 'Inactivo' }}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="info-grid" style="margin-top: 20px;">
+          <div class="info-item">
+            <label>Dirección</label>
+            <p>{{ organization.address }}</p>
+          </div>
+          <div class="info-item">
+            <label>Ciudad</label>
+            <p>{{ organization.city }}</p>
+          </div>
+          <div class="info-item">
+            <label>Departamento</label>
+            <p>{{ organization.state }}</p>
+          </div>
+          <div class="info-item">
+            <label>Código Postal</label>
+            <p>{{ organization.postal_code }}</p>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="info-grid" style="margin-top: 20px;">
+          <div class="info-item">
+            <label>Teléfono</label>
+            <p>{{ organization.phone }}</p>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <p>{{ organization.email }}</p>
+          </div>
+          <div class="info-item">
+            <label>Creado</label>
+            <p>{{ organization.created_at | date:'medium' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Actualizado</label>
+            <p>{{ organization.updated_at | date:'medium' }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tabs de relaciones -->
+    <mat-tab-group class="relations-tabs" [(selectedIndex)]="selectedTabIndex">
+      
+      <!-- Tab de Conjuntos -->
+      <mat-tab label="Conjuntos ({{ condominiums.length }})">
+        <div class="tab-content">
+          <div *ngIf="condominiums.length > 0" class="relations-list">
+            <div *ngFor="let condominium of condominiums" class="relation-item">
+              <div class="relation-info">
+                <h4>{{ condominium.name }}</h4>
+                <p class="subtitle">{{ condominium.address }}</p>
+              </div>
+              <div class="relation-status">
+                <span class="badge" [ngClass]="condominium.is_active ? 'status-active' : 'status-inactive'">
+                  {{ condominium.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="condominiums.length === 0" class="empty-state">
+            <mat-icon>apartment</mat-icon>
+            <p>No hay conjuntos asignados</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab de Membresías -->
+      <mat-tab label="Membresías ({{ memberships.length }})">
+        <div class="tab-content">
+          <div *ngIf="memberships.length > 0" class="relations-list">
+            <div *ngFor="let membership of memberships" class="relation-item">
+              <div class="relation-info">
+                <h4>{{ membership.name }}</h4>
+                <p class="subtitle">{{ membership.role }}</p>
+              </div>
+              <div class="relation-status">
+                <span class="badge" [ngClass]="membership.is_active ? 'status-active' : 'status-inactive'">
+                  {{ membership.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="memberships.length === 0" class="empty-state">
+            <mat-icon>people</mat-icon>
+            <p>No hay membresías registradas</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab de Auditoría -->
+      <mat-tab label="Información Técnica">
+        <div class="tab-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>ID</label>
+              <p class="monospace">{{ organization.id }}</p>
+            </div>
+            <div class="info-item">
+              <label>Creado</label>
+              <p>{{ organization.created_at | date:'medium' }}</p>
+            </div>
+            <div class="info-item">
+              <label>Actualizado</label>
+              <p>{{ organization.updated_at | date:'medium' }}</p>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+</div>

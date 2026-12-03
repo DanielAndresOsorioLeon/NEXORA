@@ -3,16 +3,25 @@
  * FASE 4 - Frontend Angular
  */
 
+export interface Pagination {
+  skip: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
 export interface Organization {
-  organization_id: string;
+  id: string;
   name: string;
   legal_entity_id: string;
   phone: string;
   email: string;
   address: string;
   city: string;
+  state: string;
+  postal_code: string;
   country: string;
-  organization_type: OrganizationType;
+  organization_type: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -20,18 +29,22 @@ export interface Organization {
 
 export enum OrganizationType {
   COMPANY = 'COMPANY',
-  INDEPENDENT = 'INDEPENDENT'
+  INDEPENDENT = 'INDEPENDENT',
+  HOA = 'HOA'
 }
 
 export interface CreateOrganizationRequest {
   name: string;
-  legal_entity_id: string;
+  legal_entity_id?: string;
   phone: string;
   email: string;
   address: string;
   city: string;
-  country: string;
-  organization_type: OrganizationType;
+  state: string;
+  postal_code: string;
+  country?: string;
+  organization_type: string;
+  is_active?: boolean;
 }
 
 export interface UpdateOrganizationRequest {
@@ -40,7 +53,11 @@ export interface UpdateOrganizationRequest {
   email?: string;
   address?: string;
   city?: string;
+  state?: string;
+  postal_code?: string;
   country?: string;
+  organization_type?: string;
+  is_active?: boolean;
 }
 
 export interface OrganizationResponse {
@@ -51,14 +68,9 @@ export interface OrganizationResponse {
 
 export interface OrganizationsListResponse {
   data: Organization[];
-  pagination: Pagination;
-  message: string;
-  timestamp: string;
-}
-
-export interface Pagination {
+  total: number;
   skip: number;
   limit: number;
-  total: number;
-  pages: number;
+  message: string;
+  timestamp: string;
 }

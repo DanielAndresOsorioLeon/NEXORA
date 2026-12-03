@@ -4,11 +4,15 @@
  */
 
 export interface Membership {
-  membership_id: string;
+  id: string;
+  membership_id?: string;
   user_id: string;
+  name: string;
+  email: string;
   organization_id: string;
   condominium_id: string;
-  role: MembershipRole;
+  condominium_name?: string;
+  role: string;
   apartment_number?: string;
   phone?: string;
   is_active: boolean;
@@ -21,21 +25,27 @@ export enum MembershipRole {
   MANAGER = 'MANAGER',
   OWNER = 'OWNER',
   RESIDENT = 'RESIDENT',
+  STAFF = 'STAFF',
   GUEST = 'GUEST'
 }
 
 export interface CreateMembershipRequest {
-  user_id: string;
+  name: string;
+  email: string;
+  phone: string;
   condominium_id: string;
-  role: MembershipRole;
+  role: string;
+  user_id?: string;
   apartment_number?: string;
-  phone?: string;
+  is_active?: boolean;
 }
 
 export interface UpdateMembershipRequest {
-  role?: MembershipRole;
-  apartment_number?: string;
+  name?: string;
+  email?: string;
   phone?: string;
+  role?: string;
+  apartment_number?: string;
   is_active?: boolean;
 }
 
@@ -47,14 +57,9 @@ export interface MembershipResponse {
 
 export interface MembershipsListResponse {
   data: Membership[];
-  pagination: Pagination;
-  message: string;
-  timestamp: string;
-}
-
-export interface Pagination {
+  total: number;
   skip: number;
   limit: number;
-  total: number;
-  pages: number;
+  message: string;
+  timestamp: string;
 }

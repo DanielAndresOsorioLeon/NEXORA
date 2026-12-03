@@ -25,7 +25,18 @@ export class MembershipService {
   /**
    * Obtener todas las membresías
    */
-  getMemberships(organizationId: string, skip: number = 0, limit: number = 10): Observable<MembershipsListResponse> {
+  getMemberships(skip: number = 0, limit: number = 10): Observable<MembershipsListResponse> {
+    let params = new HttpParams()
+      .set('skip', skip.toString())
+      .set('limit', limit.toString());
+
+    return this.http.get<MembershipsListResponse>(this.apiUrl, { params });
+  }
+
+  /**
+   * Obtener membresías de una organización
+   */
+  getMembershipsByOrganization(organizationId: string, skip: number = 0, limit: number = 10): Observable<MembershipsListResponse> {
     let params = new HttpParams()
       .set('organization_id', organizationId)
       .set('skip', skip.toString())
@@ -44,13 +55,13 @@ export class MembershipService {
   /**
    * Obtener membresías de un conjunto
    */
-  getCondominiumMemberships(condominiumId: string, skip: number = 0, limit: number = 10): Observable<MembershipsListResponse> {
+  getMembershipsByCondominium(condominiumId: string, skip: number = 0, limit: number = 10): Observable<MembershipsListResponse> {
     let params = new HttpParams()
       .set('condominium_id', condominiumId)
       .set('skip', skip.toString())
       .set('limit', limit.toString());
 
-    return this.http.get<MembershipsListResponse>(`${this.apiUrl}/condominium`, { params });
+    return this.http.get<MembershipsListResponse>(this.apiUrl, { params });
   }
 
   /**
@@ -68,9 +79,9 @@ export class MembershipService {
   }
 
   /**
-   * Desactivar membresía
+   * Eliminar membresía
    */
-  deactivateMembership(id: string): Observable<MembershipResponse> {
+  deleteMembership(id: string): Observable<MembershipResponse> {
     return this.http.delete<MembershipResponse>(`${this.apiUrl}/${id}`);
   }
 

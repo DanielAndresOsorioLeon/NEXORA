@@ -1,0 +1,110 @@
+<!-- Template para Lista de Organizaciones -->
+<div class="organizations-container">
+  <div class="page-header">
+    <h1>Gestión de Organizaciones</h1>
+    <button mat-raised-button color="primary" (click)="createOrganization()">
+      <mat-icon>add</mat-icon>
+      Nueva Organización
+    </button>
+  </div>
+
+  <!-- Barra de búsqueda -->
+  <div class="search-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar organización</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (keyup.enter)="onSearch()">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <button mat-icon-button (click)="onSearch()" title="Buscar">
+      <mat-icon>search</mat-icon>
+    </button>
+  </div>
+
+  <!-- Spinner de carga -->
+  <div *ngIf="isLoading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Cargando organizaciones...</p>
+  </div>
+
+  <!-- Tabla de organizaciones -->
+  <div *ngIf="!isLoading && organizations.length > 0" class="table-container">
+    <table mat-table [dataSource]="organizations" class="organizations-table">
+      
+      <!-- Nombre Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+      </ng-container>
+
+      <!-- Tipo Column -->
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="badge" [ngClass]="'type-' + element.organization_type?.toLowerCase()">
+            {{ getTypeLabel(element.organization_type) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Ciudad Column -->
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef>Ciudad</th>
+        <td mat-cell *matCellDef="let element">{{ element.city || '-' }}</td>
+      </ng-container>
+
+      <!-- Estado Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="badge" [ngClass]="getStatusClass(element.is_active ? 'active' : 'inactive')">
+            {{ element.is_active ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Fecha de Creación Column -->
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Creado</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.created_at | date:'short' }}
+        </td>
+      </ng-container>
+
+      <!-- Acciones Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-icon-button matTooltip="Ver detalles" (click)="viewOrganization(element.id)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Editar" (click)="editOrganization(element.id)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Eliminar" color="warn" (click)="deleteOrganization(element.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <!-- Paginador -->
+    <mat-paginator
+      [length]="totalItems"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+
+  <!-- Mensaje cuando no hay datos -->
+  <div *ngIf="!isLoading && organizations.length === 0" class="no-data">
+    <mat-icon>folder_open</mat-icon>
+    <p>No hay organizaciones registradas</p>
+    <button mat-stroked-button color="primary" (click)="createOrganization()">
+      Crear Primera Organización
+    </button>
+  </div>
+</div>

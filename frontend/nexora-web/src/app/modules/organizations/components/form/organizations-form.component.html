@@ -1,0 +1,143 @@
+<!-- Template para Formulario de Organizaciones -->
+<div class="form-container">
+  <div class="form-header">
+    <button mat-icon-button (click)="onCancel()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ isEditMode ? 'Editar Organización' : 'Nueva Organización' }}</h1>
+  </div>
+
+  <div *ngIf="isLoading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Cargando...</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!isLoading" class="form">
+    
+    <!-- Sección Básica -->
+    <div class="form-section">
+      <h2>Información Básica</h2>
+      
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nombre de la Organización</mat-label>
+          <input matInput formControlName="name" placeholder="Ej. Edificio Central">
+          <mat-error *ngIf="form.get('name')?.hasError('required')">
+            Nombre es requerido
+          </mat-error>
+          <mat-error *ngIf="form.get('name')?.hasError('minlength')">
+            Debe tener al menos 3 caracteres
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Tipo de Organización</mat-label>
+          <mat-select formControlName="organization_type">
+            <mat-option *ngFor="let type of organizationTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-slide-toggle formControlName="is_active" color="primary">
+          Activo
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <!-- Sección de Ubicación -->
+    <div class="form-section">
+      <h2>Ubicación</h2>
+      
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Dirección</mat-label>
+          <input matInput formControlName="address" placeholder="Ej. Calle 123 No. 45-67">
+          <mat-error *ngIf="form.get('address')?.hasError('required')">
+            Dirección es requerida
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Ciudad</mat-label>
+            <input matInput formControlName="city" placeholder="Ej. Bogotá">
+            <mat-error *ngIf="form.get('city')?.hasError('required')">
+              Ciudad es requerida
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-group flex-1">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Departamento</mat-label>
+            <input matInput formControlName="state" placeholder="Ej. Cundinamarca">
+            <mat-error *ngIf="form.get('state')?.hasError('required')">
+              Departamento es requerido
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-group flex-1">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Código Postal</mat-label>
+            <input matInput formControlName="postal_code" placeholder="Ej. 110231">
+            <mat-error *ngIf="form.get('postal_code')?.hasError('required')">
+              Código postal es requerido
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección Contacto -->
+    <div class="form-section">
+      <h2>Contacto</h2>
+      
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Teléfono</mat-label>
+            <input matInput formControlName="phone" placeholder="Ej. +57 1 2345678">
+            <mat-error *ngIf="form.get('phone')?.hasError('required')">
+              Teléfono es requerido
+            </mat-error>
+            <mat-error *ngIf="form.get('phone')?.hasError('pattern')">
+              Formato de teléfono no válido
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-group flex-1">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" placeholder="Ej. admin@organizacion.com">
+            <mat-error *ngIf="form.get('email')?.hasError('required')">
+              Email es requerido
+            </mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('email')">
+              Email no válido
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="form-actions">
+      <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-btn">
+        Cancelar
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting">
+        <mat-icon *ngIf="isSubmitting" class="spinner">cached</mat-icon>
+        {{ isEditMode ? 'Actualizar' : 'Crear' }}
+      </button>
+    </div>
+  </form>
+</div>
