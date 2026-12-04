@@ -40,18 +40,25 @@ describe('OrganizationService', () => {
           {
             id: '1',
             name: 'Organization 1',
+            legal_entity_id: 'LE-001',
             organization_type: 'COMPANY',
             address: 'Street 1',
             city: 'City 1',
             state: 'State 1',
             postal_code: '12345',
+            country: 'Country',
             phone: '1234567890',
             email: 'org1@example.com',
             is_active: true,
-            created_at: new Date('2024-01-01')
+            created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-01T00:00:00Z'
           }
         ],
-        total: 1
+        total: 1,
+        skip: 0,
+        limit: 10,
+        message: 'OK',
+        timestamp: '2024-01-01T00:00:00Z'
       };
 
       service.getOrganizations(0, 10).subscribe(response => {
@@ -71,7 +78,11 @@ describe('OrganizationService', () => {
     it('should use default pagination values', (done) => {
       const mockResponse: OrganizationsListResponse = {
         data: [],
-        total: 0
+        total: 0,
+        skip: 0,
+        limit: 10,
+        message: 'OK',
+        timestamp: '2024-01-01T00:00:00Z'
       };
 
       service.getOrganizations().subscribe(() => {
@@ -91,16 +102,21 @@ describe('OrganizationService', () => {
         data: {
           id: '1',
           name: 'Organization 1',
+          legal_entity_id: 'LE-001',
           organization_type: 'COMPANY',
           address: 'Street 1',
           city: 'City 1',
           state: 'State 1',
           postal_code: '12345',
+          country: 'Country',
           phone: '1234567890',
           email: 'org1@example.com',
           is_active: true,
-          created_at: new Date('2024-01-01')
-        }
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-01T00:00:00Z'
+        },
+        message: 'OK',
+        timestamp: '2024-01-01T00:00:00Z'
       };
 
       service.getOrganizationById('1').subscribe(response => {
@@ -119,11 +135,13 @@ describe('OrganizationService', () => {
     it('should create new organization', (done) => {
       const request: CreateOrganizationRequest = {
         name: 'New Organization',
+        legal_entity_id: 'LE-NEW',
         organization_type: 'COMPANY',
         address: 'Street 1',
         city: 'City 1',
         state: 'State 1',
         postal_code: '12345',
+        country: 'Country',
         phone: '1234567890',
         email: 'neworg@example.com'
       };
@@ -133,8 +151,11 @@ describe('OrganizationService', () => {
           id: 'new-id',
           ...request,
           is_active: true,
-          created_at: new Date()
-        }
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-01T00:00:00Z'
+        },
+        message: 'Created',
+        timestamp: '2024-01-01T00:00:00Z'
       };
 
       service.createOrganization(request).subscribe(response => {
@@ -161,16 +182,21 @@ describe('OrganizationService', () => {
         data: {
           id: '1',
           name: 'Updated Organization',
+          legal_entity_id: 'LE-001',
           organization_type: 'COMPANY',
           address: 'Street 1',
           city: 'Updated City',
           state: 'State 1',
           postal_code: '12345',
+          country: 'Country',
           phone: '1234567890',
           email: 'org1@example.com',
           is_active: true,
-          created_at: new Date()
-        }
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-01T00:00:00Z'
+        },
+        message: 'Updated',
+        timestamp: '2024-01-01T00:00:00Z'
       };
 
       service.updateOrganization('1', updateRequest).subscribe(response => {
